@@ -1,0 +1,38 @@
+# MELLOW Home — Technical Package
+
+**Status:** Architecture baseline v1.0  
+**Target host:** Lenovo ThinkCentre M83, Debian 13, 8 GB RAM  
+**Primary user:** single-user personal homelab  
+**Primary goals:** safe server management, music library management, controlled AI-assisted workflows.
+
+## Package contents
+
+- `docs/ARCHITECTURE.md` — system architecture and component boundaries.
+- `docs/REQUIREMENTS.md` — functional and non-functional requirements.
+- `docs/SECURITY.md` — threat model, permissions, approval rules and operational safeguards.
+- `docs/API_CONTRACT.md` — initial API shape and domain objects.
+- `docs/ROADMAP.md` — phased implementation plan and acceptance criteria.
+- `AGENTS.md` — instructions for Claude Code and Codex.
+- `DECISIONS.md` — architecture decision records.
+
+## Baseline decisions
+
+| Area | Decision |
+|---|---|
+| Backend | Python 3.12+ compatible code, FastAPI |
+| Frontend | React + TypeScript + PWA |
+| Database | SQLite, SQLAlchemy 2.x, Alembic |
+| AI | Gemini through a provider abstraction; model ID configurable |
+| Media metadata | Mutagen, ffprobe |
+| Music identification | MusicBrainz integration, confidence-scored suggestions |
+| Deployment | Debian 13, systemd |
+| Remote access | Tailscale-only initially |
+| Architecture | Modular monolith |
+| Execution | Allowlisted tools; no arbitrary model-generated shell commands |
+| Approval | Required for every state-changing action |
+
+The current music library is `/home/tnhllby/Music` (approximately 11 GB, 1,248 audio files in the first audit). Navidrome currently reads this directory as user `navidrome`. Preserve this working setup.
+
+## Important scope boundary
+
+This package describes the approved target architecture. It does not authorize deployment, permission changes, package installation, downloads, file moves, tag edits, service restarts, or any other mutation on the home server. Foundation implementation should happen in a Git working copy and be tested before deployment.

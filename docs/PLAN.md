@@ -1,0 +1,37 @@
+# Step-by-step Plan
+
+Work proceeds one step at a time. Each step is one session/task: implement, test, commit, stop.
+Phases come from `ROADMAP.md`; only the current phase is broken into steps. Later phases are
+detailed when they start.
+
+## Tooling decisions
+- Python 3.13, pip + venv, `pyproject.toml`.
+- Ruff (lint + format), Pyright (type check), pytest.
+- Health endpoints: `/api/v1/health/live` and `/api/v1/health/ready`.
+
+## Phase 1 — Foundation
+
+- [x] **F0 — Repository bootstrap.** Git repo, docs, `.gitignore`, this plan.
+- [ ] **F1 — Project skeleton.** `pyproject.toml` with pinned/bounded deps, `src/mellow/` package,
+      ruff/pyright/pytest config, one trivial test, dev setup instructions in README.
+- [ ] **F2 — Settings.** pydantic-settings config from env and `.env`, `.env.example` with
+      placeholders, secrets as `SecretStr`, bind address default `127.0.0.1`, validation tests.
+- [ ] **F3 — App factory and liveness.** `create_app()`, `/api/v1/health/live`, stable error
+      shape without stack traces, tests.
+- [ ] **F4 — Logging.** Structured logs, request/correlation ID middleware (`X-Request-ID`),
+      secret redaction, tests.
+- [ ] **F5 — Database.** SQLAlchemy 2.x engine/session/base for SQLite, Alembic setup with an
+      initial empty migration, tests on a temporary database.
+- [ ] **F6 — Readiness.** `/api/v1/health/ready` checks SQLite, returns 503 with sanitized error
+      when unavailable, tests.
+- [ ] **F7 — Foundation acceptance.** Fresh-clone run per README, ruff + pyright + pytest green,
+      security review of the diff (secrets, subprocess, paths, scope), check ROADMAP criteria.
+
+## Later phases (detailed when started)
+- Phase 2 — Core platform
+- Phase 3 — MELLOW Control (PWA)
+- Phase 4 — Read-only Server Manager
+- Phase 5 — Media Auditor
+- Phase 6 — Media Librarian and staged import
+- Phase 7 — Controlled server operations
+- Phase 8 — Hardening and expansion
