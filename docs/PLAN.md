@@ -12,7 +12,7 @@ detailed when they start.
 ## Phase 1 — Foundation
 
 - [x] **F0 — Repository bootstrap.** Git repo, docs, `.gitignore`, this plan.
-- [ ] **F1 — Project skeleton.** `pyproject.toml` with pinned/bounded deps, `src/mellow/` package,
+- [x] **F1 — Project skeleton.** `pyproject.toml` with pinned/bounded deps, `src/mellow/` package,
       ruff/pyright/pytest config, one trivial test, dev setup instructions in README.
 - [ ] **F2 — Settings.** pydantic-settings config from env and `.env`, `.env.example` with
       placeholders, secrets as `SecretStr`, bind address default `127.0.0.1`, validation tests.

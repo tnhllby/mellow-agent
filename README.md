@@ -36,3 +36,22 @@ The current music library is `/home/tnhllby/Music` (approximately 11 GB, 1,248 a
 ## Important scope boundary
 
 This package describes the approved target architecture. It does not authorize deployment, permission changes, package installation, downloads, file moves, tag edits, service restarts, or any other mutation on the home server. Foundation implementation should happen in a Git working copy and be tested before deployment.
+
+## Development setup
+
+Requires Python 3.13.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Checks (run all before committing):
+
+```bash
+ruff format --check .
+ruff check .
+pyright
+pytest
+```
