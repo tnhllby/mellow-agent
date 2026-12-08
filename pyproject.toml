@@ -17,6 +17,10 @@ dependencies = [
     "fastapi>=0.115,<1",
     # ASGI server for local development and later systemd deployment
     "uvicorn>=0.34,<1",
+    # ORM and database access for SQLite (ADR-004)
+    "sqlalchemy>=2.0.36,<3",
+    # Schema migrations (FND-006)
+    "alembic>=1.14,<2",
 ]
 
 [project.optional-dependencies]
@@ -44,7 +48,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
 "tests/**" = ["S101"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "migrations"]
 pythonVersion = "3.13"
 typeCheckingMode = "strict"
 venvPath = "."

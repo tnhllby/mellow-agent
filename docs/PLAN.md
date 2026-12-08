@@ -20,7 +20,7 @@ detailed when they start.
       shape without stack traces, tests.
 - [x] **F4 — Logging.** Structured logs, request/correlation ID middleware (`X-Request-ID`),
       secret redaction, tests.
-- [ ] **F5 — Database.** SQLAlchemy 2.x engine/session/base for SQLite, Alembic setup with an
+- [x] **F5 — Database.** SQLAlchemy 2.x engine/session/base for SQLite, Alembic setup with an
       initial empty migration, tests on a temporary database.
 - [ ] **F6 — Readiness.** `/api/v1/health/ready` checks SQLite, returns 503 with sanitized error
       when unavailable, tests.

@@ -1,6 +1,7 @@
 """Application settings loaded from environment variables and a local `.env` file."""
 
 from ipaddress import IPv4Address, IPv6Address
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
@@ -29,6 +30,10 @@ class Settings(BaseSettings):
     port: int = Field(default=8000, ge=1, le=65535)
     log_level: LogLevel = "INFO"
 
+    # SQLite database file (ADR-004). Relative paths resolve against the working directory.
+    # The file is created only by migrations (`alembic upgrade head`), never by the app.
+    database_path: Path = Path("mellow.db")
+
     # Not used in Foundation; declared so the secret is handled safely from the start.
     gemini_api_key: SecretStr | None = None
 
@@ -39,6 +44,13 @@ class Settings(BaseSettings):
             raise ValueError(
                 "binding to all interfaces is not allowed; use loopback or a Tailscale address"
             )
+        return value
+
+    @field_validator("database_path")
+    @classmethod
+    def reject_directory_database_path(cls, value: Path) -> Path:
+        if value.is_dir():
+            raise ValueError("database_path must be a file path, not a directory")
         return value
 
 

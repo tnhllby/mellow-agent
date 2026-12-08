@@ -57,6 +57,13 @@ pyright
 pytest
 ```
 
+Create or upgrade the SQLite database (path from `MELLOW_DATABASE_PATH`, default `./mellow.db`).
+The application never creates the database itself; it must be migrated first:
+
+```bash
+alembic upgrade head
+```
+
 Run locally (binds to `MELLOW_HOST`:`MELLOW_PORT`, default `127.0.0.1:8000`):
 
 ```bash
