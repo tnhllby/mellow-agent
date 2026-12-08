@@ -70,6 +70,7 @@ These roots are not automatically writable. The deployment phase must create a d
 - Rate-limit authentication and approval endpoints.
 - Restrict CORS to the deployed PWA origin.
 - Validate WebSocket/SSE sessions if used.
+- Mandatory before any browser-accessible or authenticated endpoint: reject requests whose `Host` header is not an expected name/address (DNS-rebinding protection). Keep it to a small allowlist, not a host-management framework.
 
 ## 8. Gemini and privacy
 
@@ -116,3 +117,4 @@ Database requirements (recorded after F5 review):
 - Production uses an absolute database path under an application-owned data directory (e.g. `/var/lib/mellow/mellow.db`), never the default relative path.
 - Alembic migrations ship inside the deployed artifact and run without depending on the working directory or a Git checkout.
 - Each SQLAlchemy `Session` belongs to one operation or unit of work and is never shared concurrently between threads or tasks.
+- systemd deployment: `UMask=0077`; data directory (e.g. `/var/lib/mellow`) owned by the service account with mode `0700`, so the database, WAL files and backups are not readable by other users.

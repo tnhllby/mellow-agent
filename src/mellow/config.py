@@ -1,5 +1,6 @@
 """Application settings loaded from environment variables and a local `.env` file."""
 
+import os
 from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 from typing import Literal
@@ -57,6 +58,24 @@ class Settings(BaseSettings):
         return value
 
 
+class _ProductionSettings(Settings):
+    """Production reads the process environment only (systemd); `.env` is never loaded."""
+
+    model_config = SettingsConfigDict(env_file=None)
+
+
 def load_settings() -> Settings:
-    """Load settings from the environment and `.env` in the working directory."""
-    return Settings()
+    """Load settings for the environment named by MELLOW_ENVIRONMENT.
+
+    - `development` (default): environment variables, then `.env` in the working directory.
+    - `production`: environment variables only; the database path must be absolute.
+    """
+    environment = os.environ.get("MELLOW_ENVIRONMENT", "development")
+    if environment == "development":
+        return Settings()
+    if environment != "production":
+        raise ValueError("MELLOW_ENVIRONMENT must be 'development' or 'production'")
+    settings = _ProductionSettings()
+    if not settings.database_path.is_absolute():
+        raise ValueError("MELLOW_DATABASE_PATH must be an absolute path in production")
+    return settings

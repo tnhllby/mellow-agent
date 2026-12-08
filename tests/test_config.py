@@ -157,3 +157,49 @@ def test_invalid_settings_do_not_print_values_to_stderr(
     assert "ValidationError" in result.stderr
     assert FAKE_KEY not in result.stderr
     assert FAKE_KEY not in result.stdout
+
+
+def test_production_ignores_dotenv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / ".env").write_text("MELLOW_PORT=8100\n", encoding="utf-8")
+    monkeypatch.setenv("MELLOW_ENVIRONMENT", "production")
+    monkeypatch.setenv("MELLOW_DATABASE_PATH", str(tmp_path / "mellow.db"))
+
+    assert load_settings().port == 8000
+
+
+def test_production_reads_environment_variables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MELLOW_ENVIRONMENT", "production")
+    monkeypatch.setenv("MELLOW_DATABASE_PATH", str(tmp_path / "mellow.db"))
+    monkeypatch.setenv("MELLOW_PORT", "8200")
+
+    assert load_settings().port == 8200
+
+
+@pytest.mark.parametrize("database_path", [None, "mellow.db", "data/mellow.db"])
+def test_production_requires_absolute_database_path(
+    monkeypatch: pytest.MonkeyPatch, database_path: str | None
+) -> None:
+    monkeypatch.setenv("MELLOW_ENVIRONMENT", "production")
+    if database_path is not None:
+        monkeypatch.setenv("MELLOW_DATABASE_PATH", database_path)
+
+    with pytest.raises(ValueError, match="absolute"):
+        load_settings()
+
+
+@pytest.mark.parametrize("environment", ["prod", "PRODUCTION", "dev", ""])
+def test_unknown_environment_is_rejected(monkeypatch: pytest.MonkeyPatch, environment: str) -> None:
+    monkeypatch.setenv("MELLOW_ENVIRONMENT", environment)
+
+    with pytest.raises(ValueError, match="MELLOW_ENVIRONMENT"):
+        load_settings()
+
+
+def test_environment_cannot_be_switched_from_dotenv(tmp_path: Path) -> None:
+    # Production is selected by the process environment only, never by a .env file.
+    (tmp_path / ".env").write_text("MELLOW_ENVIRONMENT=production\n", encoding="utf-8")
+
+    with pytest.raises(ValidationError):
+        load_settings()

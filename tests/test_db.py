@@ -1,8 +1,10 @@
 import configparser
+from importlib import resources
 from pathlib import Path
 
 import pytest
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from pydantic import ValidationError
@@ -16,6 +18,7 @@ from mellow.db import (
     create_engine_from_settings,
     create_session_factory,
 )
+from mellow.migrate import main as migrate_main
 from tests.support import ALEMBIC_INI, alembic_config, migrate
 
 
@@ -148,3 +151,37 @@ def test_alembic_ini_does_not_add_working_directory_to_sys_path() -> None:
     parser.read(ALEMBIC_INI)
 
     assert not parser.has_option("alembic", "prepend_sys_path")
+
+
+def test_dev_alembic_ini_uses_packaged_migrations() -> None:
+    script = ScriptDirectory.from_config(Config(str(ALEMBIC_INI)))
+
+    assert script.get_current_head() == "0001"
+
+
+def test_migration_files_are_package_resources() -> None:
+    migrations = resources.files("mellow").joinpath("migrations")
+
+    for name in ("env.py", "script.py.mako", "versions/0001_initial.py"):
+        assert migrations.joinpath(name).is_file(), name
+
+
+def test_migrate_entry_point_works_from_any_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "data" / "prod.db"
+    db_path.parent.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    monkeypatch.setenv("MELLOW_ENVIRONMENT", "production")
+    monkeypatch.setenv("MELLOW_DATABASE_PATH", str(db_path))
+
+    migrate_main()
+
+    engine = create_db_engine(db_path)
+    with engine.connect() as connection:
+        version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
+    engine.dispose()
+    assert version == "0001"
+    assert list(elsewhere.iterdir()) == []

@@ -50,6 +50,7 @@ source .venv/bin/activate
 pip install --require-hashes -r requirements-dev.txt
 pip install --no-deps --no-build-isolation -e .
 cp .env.example .env   # local settings; never commit .env
+chmod 600 .env
 ```
 
 Checks (run all before committing):
@@ -65,7 +66,7 @@ Create or upgrade the SQLite database (path from `MELLOW_DATABASE_PATH`, default
 The application never creates the database itself; it must be migrated first:
 
 ```bash
-alembic upgrade head
+python -m mellow.migrate   # works from any directory; `alembic upgrade head` also works here
 ```
 
 Run locally (binds to `MELLOW_HOST`:`MELLOW_PORT`, default `127.0.0.1:8000`):
@@ -92,11 +93,25 @@ pip-compile --generate-hashes --strip-extras --allow-unsafe --extra dev \
     --output-file requirements-dev.txt pyproject.toml
 ```
 
-Runtime-only install (no development tools):
+## Runtime installation (outside the source checkout)
+
+Build the wheel in the development environment, using the locked build backend (no unpinned
+downloads), then install it with the runtime lock on the target:
 
 ```bash
-pip install --require-hashes -r requirements.txt
-pip install --no-deps .
+pip wheel --no-deps --no-build-isolation -w dist .          # dev environment
+pip install --require-hashes -r requirements.txt            # target venv
+pip install --no-deps mellow_agent-0.1.0-py3-none-any.whl   # target venv
+```
+
+Production settings come only from the process environment (e.g. systemd `Environment=` /
+`EnvironmentFile=`); `.env` is never read. `MELLOW_DATABASE_PATH` must be absolute:
+
+```bash
+export MELLOW_ENVIRONMENT=production
+export MELLOW_DATABASE_PATH=/var/lib/mellow/mellow.db
+python -m mellow.migrate
+python -m mellow
 ```
 
 Logs are JSON lines on stderr. Every response carries an `X-Request-ID` header; the same ID

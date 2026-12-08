@@ -37,6 +37,10 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# Migrations ship in the wheel so deployments need no source checkout.
+mellow = ["migrations/script.py.mako"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
@@ -50,7 +54,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
 "tests/**" = ["S101"]
 
 [tool.pyright]
-include = ["src", "tests", "migrations"]
+include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "strict"
 venvPath = "."
