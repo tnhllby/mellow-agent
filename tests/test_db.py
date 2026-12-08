@@ -1,9 +1,7 @@
 from pathlib import Path
 
 import pytest
-from alembic import command
 from alembic.autogenerate import compare_metadata
-from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from pydantic import ValidationError
@@ -17,8 +15,7 @@ from mellow.db import (
     create_engine_from_settings,
     create_session_factory,
 )
-
-ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+from tests.support import alembic_config, migrate
 
 
 @pytest.fixture
@@ -27,17 +24,6 @@ def db_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     path.parent.mkdir()
     monkeypatch.setenv("MELLOW_DATABASE_PATH", str(path))
     return path
-
-
-def alembic_config() -> Config:
-    config = Config(str(ALEMBIC_INI))
-    config.attributes["configure_logging"] = False
-    return config
-
-
-def migrate(db_path: Path) -> None:
-    command.upgrade(alembic_config(), "head")
-    assert db_path.is_file()
 
 
 def test_database_path_defaults_to_relative_file() -> None:

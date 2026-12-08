@@ -68,7 +68,8 @@ Run locally (binds to `MELLOW_HOST`:`MELLOW_PORT`, default `127.0.0.1:8000`):
 
 ```bash
 python -m mellow
-curl http://127.0.0.1:8000/api/v1/health/live
+curl http://127.0.0.1:8000/api/v1/health/live    # process alive (no DB check)
+curl http://127.0.0.1:8000/api/v1/health/ready   # 200 if SQLite usable, else 503
 ```
 
 Logs are JSON lines on stderr. Every response carries an `X-Request-ID` header; the same ID

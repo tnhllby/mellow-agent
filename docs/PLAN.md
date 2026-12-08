@@ -22,7 +22,7 @@ detailed when they start.
       secret redaction, tests.
 - [x] **F5 — Database.** SQLAlchemy 2.x engine/session/base for SQLite, Alembic setup with an
       initial empty migration, tests on a temporary database.
-- [ ] **F6 — Readiness.** `/api/v1/health/ready` checks SQLite, returns 503 with sanitized error
+- [x] **F6 — Readiness.** `/api/v1/health/ready` checks SQLite, returns 503 with sanitized error
       when unavailable, tests.
 - [ ] **F7 — Foundation acceptance.** pip-tools lock files (ADR-011), fresh-clone run per README,
       ruff + pyright + pytest green,

@@ -4,7 +4,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Engine, MetaData, create_engine, event
+from sqlalchemy import Engine, MetaData, create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from mellow.config import Settings
@@ -61,3 +61,9 @@ def create_engine_from_settings(settings: Settings, *, create: bool = False) -> 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+def ping(engine: Engine) -> None:
+    """Run a trivial query. Raises SQLAlchemyError if the database is unusable."""
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
