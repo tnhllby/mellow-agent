@@ -24,7 +24,8 @@ detailed when they start.
       initial empty migration, tests on a temporary database.
 - [ ] **F6 — Readiness.** `/api/v1/health/ready` checks SQLite, returns 503 with sanitized error
       when unavailable, tests.
-- [ ] **F7 — Foundation acceptance.** Fresh-clone run per README, ruff + pyright + pytest green,
+- [ ] **F7 — Foundation acceptance.** pip-tools lock files (ADR-011), fresh-clone run per README,
+      ruff + pyright + pytest green,
       security review of the diff (secrets, subprocess, paths, scope), check ROADMAP criteria.
 
 ## Later phases (detailed when started)
@@ -35,3 +36,7 @@ detailed when they start.
 - Phase 6 — Media Librarian and staged import
 - Phase 7 — Controlled server operations
 - Phase 8 — Hardening and expansion
+
+## Notes carried forward
+- Deployment: any production entry point must call `configure_logging()` before starting uvicorn
+  and pass `log_config=None, access_log=False` (as `python -m mellow` does).

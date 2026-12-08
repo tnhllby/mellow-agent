@@ -95,6 +95,11 @@ Audit events should include:
 
 Do not log API keys, passwords, session tokens, full private file contents or unredacted environment variables. Audit records should be append-only at application level.
 
+Logging requirements (recorded after F4 review):
+- Never pass API keys or other secrets in URL query parameters; prefer authorization headers. If a provider requires a query parameter, isolate that client, keep its HTTP-library loggers from emitting URLs, and add tests that prove the secret does not reach logs.
+- Media endpoints must not log raw user-controlled file paths or filenames. Log route templates or opaque resource IDs instead.
+- Before introducing streaming responses or SSE, add tests for exceptions raised after the response has started (the request middleware re-raises in that case).
+
 ## 10. Operational safeguards
 
 - Back up SQLite database before schema migrations.

@@ -49,3 +49,9 @@ New media is validated in staging. The existing library remains unchanged until 
 **Status:** Accepted for initial deployment
 
 Avoid Dockerizing MELLOW initially. This keeps the runtime simple and avoids broad Docker daemon access. Deployment is a later, separately approved task.
+
+## ADR-011 — Dependency locking with pip-tools
+**Status:** Accepted (to be introduced in F7)
+
+`pyproject.toml` declares bounded ranges. `pip-compile --generate-hashes` (pip-tools, dev-only) produces committed `requirements.txt` (runtime) and `requirements-dev.txt` (dev) with exact versions and SHA-256 hashes. Deployment installs with `pip install --require-hashes --no-deps -r requirements.txt`, then the project with `--no-deps`. Upgrades are deliberate regenerations reviewed as diffs. Revisit `pylock.toml` (PEP 751) once pip's support is no longer experimental.
+
