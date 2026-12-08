@@ -29,15 +29,15 @@ _SENSITIVE_ASSIGNMENT = re.compile(
 )
 
 
-def _redact_keys(value: object) -> object:
+def redact_keys(value: object) -> object:
     if isinstance(value, Mapping):
         items = cast(Mapping[object, object], value).items()
         return {
-            str(key): REDACTED if _SENSITIVE_KEY.search(str(key)) else _redact_keys(item)
+            str(key): REDACTED if _SENSITIVE_KEY.search(str(key)) else redact_keys(item)
             for key, item in items
         }
     if isinstance(value, list | tuple):
-        return [_redact_keys(item) for item in cast(Iterable[object], value)]
+        return [redact_keys(item) for item in cast(Iterable[object], value)]
     return value
 
 
@@ -62,7 +62,7 @@ class JsonFormatter(logging.Formatter):
         }
         context = getattr(record, "context", None)
         if context is not None:
-            entry["context"] = _redact_keys(context)
+            entry["context"] = redact_keys(context)
         if record.exc_info:
             entry["exception"] = self.formatException(record.exc_info)
         return self.redact(json.dumps(entry, default=str))

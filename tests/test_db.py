@@ -30,6 +30,11 @@ def db_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return path
 
 
+def current_head() -> str | None:
+    """Head of the packaged migrations, so tests do not pin a revision number."""
+    return ScriptDirectory.from_config(alembic_config()).get_current_head()
+
+
 def test_database_path_defaults_to_relative_file() -> None:
     assert load_settings().database_path == Path("mellow.db")
 
@@ -66,7 +71,8 @@ def test_migrations_create_database_at_head(db_path: Path) -> None:
     engine.dispose()
 
     head = ScriptDirectory.from_config(alembic_config()).get_current_head()
-    assert version == head == "0001"
+    assert version == head
+    assert head is not None
 
 
 def test_migrations_are_idempotent(db_path: Path) -> None:
@@ -78,7 +84,7 @@ def test_migrations_are_idempotent(db_path: Path) -> None:
         rows = connection.execute(text("SELECT version_num FROM alembic_version")).all()
     engine.dispose()
 
-    assert [row[0] for row in rows] == ["0001"]
+    assert [row[0] for row in rows] == [current_head()]
 
 
 def test_migration_history_is_linear() -> None:
@@ -156,7 +162,7 @@ def test_alembic_ini_does_not_add_working_directory_to_sys_path() -> None:
 def test_dev_alembic_ini_uses_packaged_migrations() -> None:
     script = ScriptDirectory.from_config(Config(str(ALEMBIC_INI)))
 
-    assert script.get_current_head() == "0001"
+    assert script.get_current_head() == current_head()
 
 
 def test_migration_files_are_package_resources() -> None:
@@ -183,5 +189,5 @@ def test_migrate_entry_point_works_from_any_directory(
     with engine.connect() as connection:
         version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
     engine.dispose()
-    assert version == "0001"
+    assert version == current_head()
     assert list(elsewhere.iterdir()) == []

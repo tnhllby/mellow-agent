@@ -2,6 +2,8 @@
 
 from alembic import context
 
+# Registers model tables on Base.metadata.
+import mellow.models  # noqa: F401  # pyright: ignore[reportUnusedImport]
 from mellow.config import load_settings
 from mellow.db import Base, create_engine_from_settings
 from mellow.log import configure_logging

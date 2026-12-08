@@ -80,11 +80,16 @@ Each tool has:
 Tools are implemented as ordinary application functions or narrowly scoped worker operations. Never expose a generic `run_shell(command)` tool to the model.
 
 ### 3.6 Job Manager
-- Persists jobs and state transitions in SQLite.
-- Initial states: `queued`, `awaiting_approval`, `running`, `succeeded`, `failed`, `cancelled`, `expired`.
+- Persists jobs and state transitions in SQLite. Every Plan has at most one Job.
+- Plan states: `awaiting_approval` (contains an R2 action), `ready` (R0/R1 only, no approval),
+  `approved`, `rejected`, `expired`, `superseded`. Approval and expiry belong to the Plan.
+- Job states: `queued`, `running`, `succeeded`, `failed`, `cancelled`. Failed pre-execution
+  validation ends in `failed` with an error code; `cancelled` is only explicit user cancellation
+  of a queued job.
 - Jobs are idempotent where possible.
 - Long-running media scans and imports must run as jobs, not block HTTP requests.
-- On startup, recover interrupted jobs safely. Never silently resume a mutating job whose approval is no longer valid.
+- On startup, `running` jobs become `failed` (`interrupted`) and are never resumed. `queued` jobs
+  stay queued and pass full pre-execution validation before running.
 
 ### 3.7 Domain modules
 
@@ -117,11 +122,14 @@ Tools are implemented as ordinary application functions or narrowly scoped worke
 
 - `conversation`: local conversation metadata.
 - `message`: user/assistant messages; redact secrets before persistence.
-- `plan`: structured proposed plan, immutable once submitted for approval.
-- `approval`: approver, plan hash, expiry, decision and timestamp.
-- `job`: execution state, progress, result summary, timestamps.
-- `audit_event`: append-only record of actor, action, resource, outcome and correlation ID.
-- `tool_execution`: tool ID/version, sanitized arguments, result status and duration.
+- `plan`: immutable proposed plan (summary, canonical actions JSON, SHA-256 `plan_hash`,
+  optional `supersedes_plan_id`); decision deadline `expires_at` (30 min).
+- `approval`: at most one per plan; decision, approver, plan hash copy, execution deadline
+  (10 min, capped by the plan deadline). Never updated.
+- `job`: at most one per plan; status, error code, result summary, timestamps.
+- `audit_event`: append-only (database triggers reject UPDATE/DELETE); actor, action, outcome,
+  correlation ID, plain plan/approval/job references, bounded redacted details. Tool executions
+  are recorded as `tool.executed` events (no separate table).
 - `media_asset`: path, size, mtime, hashes, discovered tags and scan status.
 - `media_change`: proposed before/after metadata or filesystem operation.
 
