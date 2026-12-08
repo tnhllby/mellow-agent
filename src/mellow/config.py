@@ -23,6 +23,9 @@ class Settings(BaseSettings):
         env_ignore_empty=True,
         extra="forbid",
         frozen=True,
+        # Validation errors are printed before logging (and redaction) is configured;
+        # never include the offending value, which may be a mistyped secret.
+        hide_input_in_errors=True,
     )
 
     # Loopback by default; set a Tailscale interface address explicitly to allow remote access.

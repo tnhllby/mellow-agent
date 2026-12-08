@@ -1,3 +1,4 @@
+import configparser
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,7 @@ from mellow.db import (
     create_engine_from_settings,
     create_session_factory,
 )
-from tests.support import alembic_config, migrate
+from tests.support import ALEMBIC_INI, alembic_config, migrate
 
 
 @pytest.fixture
@@ -139,3 +140,11 @@ def test_database_path_with_special_characters(
 def test_tests_never_use_a_database_outside_tmp(tmp_path: Path) -> None:
     # The autouse fixture runs each test in tmp_path, so the default relative path lands there.
     assert load_settings().database_path.resolve().parent == tmp_path.resolve()
+
+
+def test_alembic_ini_does_not_add_working_directory_to_sys_path() -> None:
+    # prepend_sys_path = . would let a module in the working directory shadow real imports.
+    parser = configparser.ConfigParser()
+    parser.read(ALEMBIC_INI)
+
+    assert not parser.has_option("alembic", "prepend_sys_path")

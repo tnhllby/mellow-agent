@@ -1,4 +1,6 @@
 import shutil
+import subprocess
+import sys
 from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 
@@ -123,3 +125,35 @@ def test_env_example_is_valid_and_contains_no_secret(tmp_path: Path) -> None:
 
     assert settings.host == IPv4Address("127.0.0.1")
     assert settings.gemini_api_key is None
+
+
+@pytest.mark.parametrize(
+    ("dotenv", "env"),
+    [
+        # Mistyped secret name: rejected as an unknown .env key.
+        (f"MELLOW_GEMINI_APIKEY={FAKE_KEY}\n", {}),
+        # Secret-like value in a field with the wrong type.
+        ("", {"MELLOW_PORT": FAKE_KEY}),
+    ],
+)
+def test_invalid_settings_do_not_print_values_to_stderr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dotenv: str, env: dict[str, str]
+) -> None:
+    (tmp_path / ".env").write_text(dotenv, encoding="utf-8")
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+
+    # Startup fails during settings validation, before uvicorn or logging are configured.
+    result = subprocess.run(
+        [sys.executable, "-m", "mellow"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "ValidationError" in result.stderr
+    assert FAKE_KEY not in result.stderr
+    assert FAKE_KEY not in result.stdout
