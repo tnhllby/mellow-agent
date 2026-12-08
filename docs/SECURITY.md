@@ -109,3 +109,10 @@ Logging requirements (recorded after F4 review):
 - Do not execute generated scripts from the model.
 - Do not let the agent update or restart itself in v1.
 - Disable dangerous tools by default.
+
+Database requirements (recorded after F5 review):
+- SQLite backups use the SQLite Backup API or another consistent procedure. Copying only the `.db` file while WAL is active is not a valid backup (`-wal`/`-shm` hold committed data).
+- Before production migrations, create a backup and verify it can be restored.
+- Production uses an absolute database path under an application-owned data directory (e.g. `/var/lib/mellow/mellow.db`), never the default relative path.
+- Alembic migrations ship inside the deployed artifact and run without depending on the working directory or a Git checkout.
+- Each SQLAlchemy `Session` belongs to one operation or unit of work and is never shared concurrently between threads or tasks.

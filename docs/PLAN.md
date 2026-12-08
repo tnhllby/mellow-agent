@@ -40,3 +40,6 @@ detailed when they start.
 ## Notes carried forward
 - Deployment: any production entry point must call `configure_logging()` before starting uvicorn
   and pass `log_config=None, access_log=False` (as `python -m mellow` does).
+- Deployment: database backup/restore, absolute data path and packaged migrations are required
+  before production use (SECURITY §10). Not implemented in Foundation.
+- Phase 2 jobs: one `Session` per unit of work; never shared across threads or tasks.
