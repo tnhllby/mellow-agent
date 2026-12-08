@@ -8,7 +8,12 @@ version = "0.1.0"
 description = "MELLOW Home: single-user, approval-first homelab control plane."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = [
+    # Typed validation of settings and, later, API models
+    "pydantic>=2.11,<3",
+    # Settings from environment variables and .env
+    "pydantic-settings>=2.10,<3",
+]
 
 [project.optional-dependencies]
 dev = [

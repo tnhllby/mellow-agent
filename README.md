@@ -45,6 +45,7 @@ Requires Python 3.13.
 python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+cp .env.example .env   # local settings; never commit .env
 ```
 
 Checks (run all before committing):

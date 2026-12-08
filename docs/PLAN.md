@@ -14,7 +14,7 @@ detailed when they start.
 - [x] **F0 — Repository bootstrap.** Git repo, docs, `.gitignore`, this plan.
 - [x] **F1 — Project skeleton.** `pyproject.toml` with pinned/bounded deps, `src/mellow/` package,
       ruff/pyright/pytest config, one trivial test, dev setup instructions in README.
-- [ ] **F2 — Settings.** pydantic-settings config from env and `.env`, `.env.example` with
+- [x] **F2 — Settings.** pydantic-settings config from env and `.env`, `.env.example` with
       placeholders, secrets as `SecretStr`, bind address default `127.0.0.1`, validation tests.
 - [ ] **F3 — App factory and liveness.** `create_app()`, `/api/v1/health/live`, stable error
       shape without stack traces, tests.
