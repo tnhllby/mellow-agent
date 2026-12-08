@@ -56,3 +56,10 @@ ruff check .
 pyright
 pytest
 ```
+
+Run locally (binds to `MELLOW_HOST`:`MELLOW_PORT`, default `127.0.0.1:8000`):
+
+```bash
+python -m mellow
+curl http://127.0.0.1:8000/api/v1/health/live
+```

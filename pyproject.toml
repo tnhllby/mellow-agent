@@ -13,11 +13,17 @@ dependencies = [
     "pydantic>=2.11,<3",
     # Settings from environment variables and .env
     "pydantic-settings>=2.10,<3",
+    # HTTP API framework (ADR-002)
+    "fastapi>=0.115,<1",
+    # ASGI server for local development and later systemd deployment
+    "uvicorn>=0.34,<1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3,<9",
+    # Required by FastAPI/Starlette TestClient (Starlette 1.x uses httpx2)
+    "httpx2>=2.18,<3",
     "ruff>=0.8,<1",
     "pyright[nodejs]>=1.1.390,<2",
 ]
