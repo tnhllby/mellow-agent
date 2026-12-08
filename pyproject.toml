@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75,<81"]
+requires = ["setuptools>=75,<85"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -30,6 +30,8 @@ dev = [
     "httpx2>=2.18,<3",
     "ruff>=0.8,<1",
     "pyright[nodejs]>=1.1.390,<2",
+    # Generates hashed lock files from this file (ADR-011)
+    "pip-tools>=7.4,<8",
 ]
 
 [tool.setuptools.packages.find]

@@ -39,12 +39,16 @@ This package describes the approved target architecture. It does not authorize d
 
 ## Development setup
 
-Requires Python 3.13.
+Requires Python 3.13 (Debian 13: `python3`, `python3-venv`).
+
+Install exactly the locked, hash-verified versions, then the project itself without
+dependencies (the build backend comes from the lock file, so nothing unpinned is downloaded):
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install --require-hashes -r requirements-dev.txt
+pip install --no-deps --no-build-isolation -e .
 cp .env.example .env   # local settings; never commit .env
 ```
 
@@ -70,6 +74,29 @@ Run locally (binds to `MELLOW_HOST`:`MELLOW_PORT`, default `127.0.0.1:8000`):
 python -m mellow
 curl http://127.0.0.1:8000/api/v1/health/live    # process alive (no DB check)
 curl http://127.0.0.1:8000/api/v1/health/ready   # 200 if SQLite usable, else 503
+```
+
+## Dependencies and lock files (ADR-011)
+
+`pyproject.toml` declares bounded dependency ranges. The committed lock files pin exact versions
+with SHA-256 hashes:
+
+- `requirements.txt` — runtime dependencies only.
+- `requirements-dev.txt` — runtime plus development tools (includes `pip` and `setuptools`).
+
+After changing dependencies in `pyproject.toml`, regenerate both and review the diff:
+
+```bash
+pip-compile --generate-hashes --strip-extras --output-file requirements.txt pyproject.toml
+pip-compile --generate-hashes --strip-extras --allow-unsafe --extra dev \
+    --output-file requirements-dev.txt pyproject.toml
+```
+
+Runtime-only install (no development tools):
+
+```bash
+pip install --require-hashes -r requirements.txt
+pip install --no-deps .
 ```
 
 Logs are JSON lines on stderr. Every response carries an `X-Request-ID` header; the same ID

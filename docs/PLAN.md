@@ -24,7 +24,7 @@ detailed when they start.
       initial empty migration, tests on a temporary database.
 - [x] **F6 — Readiness.** `/api/v1/health/ready` checks SQLite, returns 503 with sanitized error
       when unavailable, tests.
-- [ ] **F7 — Foundation acceptance.** pip-tools lock files (ADR-011), fresh-clone run per README,
+- [~] **F7 — Foundation acceptance.** pip-tools lock files (ADR-011), fresh-clone run per README,
       ruff + pyright + pytest green,
       security review of the diff (secrets, subprocess, paths, scope), check ROADMAP criteria.
 
