@@ -6,6 +6,7 @@ from mellow import __version__
 from mellow.api import health
 from mellow.config import Settings, load_settings
 from mellow.errors import register_error_handlers
+from mellow.middleware import RequestIdMiddleware
 
 API_PREFIX = "/api/v1"
 
@@ -23,5 +24,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings if settings is not None else load_settings()
 
     register_error_handlers(app)
+    app.add_middleware(RequestIdMiddleware)
     app.include_router(health.router, prefix=API_PREFIX)
     return app

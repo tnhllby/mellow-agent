@@ -27,9 +27,20 @@ class ErrorResponse(BaseModel):
 
 
 def _request_id(request: Request) -> str:
-    # F4 middleware sets request.state.request_id; until then each error gets its own ID.
+    # Set by RequestIdMiddleware; the fallback only applies if the middleware is absent.
     request_id = getattr(request.state, "request_id", None)
     return request_id if isinstance(request_id, str) else str(uuid4())
+
+
+def _json_error(
+    status_code: int,
+    code: str,
+    message: str,
+    request_id: str,
+    headers: Mapping[str, str] | None = None,
+) -> JSONResponse:
+    body = ErrorResponse(error=ErrorDetail(code=code, message=message, request_id=request_id))
+    return JSONResponse(body.model_dump(), status_code=status_code, headers=headers)
 
 
 def error_response(
@@ -39,10 +50,12 @@ def error_response(
     message: str,
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
-    body = ErrorResponse(
-        error=ErrorDetail(code=code, message=message, request_id=_request_id(request))
-    )
-    return JSONResponse(body.model_dump(), status_code=status_code, headers=headers)
+    return _json_error(status_code, code, message, _request_id(request), headers)
+
+
+def internal_error_response(request_id: str) -> JSONResponse:
+    """Response for unexpected exceptions; used by RequestIdMiddleware."""
+    return _json_error(500, "INTERNAL_ERROR", "An internal error occurred.", request_id)
 
 
 async def _http_exception_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -59,11 +72,6 @@ async def _validation_exception_handler(request: Request, exc: Exception) -> JSO
     return error_response(request, 422, "VALIDATION_ERROR", "The request is invalid.")
 
 
-async def _unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    return error_response(request, 500, "INTERNAL_ERROR", "An internal error occurred.")
-
-
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(StarletteHTTPException, _http_exception_handler)
     app.add_exception_handler(RequestValidationError, _validation_exception_handler)
-    app.add_exception_handler(Exception, _unhandled_exception_handler)

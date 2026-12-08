@@ -116,6 +116,8 @@ def test_entry_point_runs_uvicorn_with_settings(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("MELLOW_PORT", "8125")
     monkeypatch.setenv("MELLOW_LOG_LEVEL", "WARNING")
     monkeypatch.setattr(entry_point.uvicorn, "run", fake_run)
+    configured: list[Settings] = []
+    monkeypatch.setattr(entry_point, "configure_logging", configured.append)
 
     entry_point.main()
 
@@ -124,3 +126,7 @@ def test_entry_point_runs_uvicorn_with_settings(monkeypatch: pytest.MonkeyPatch)
     assert calls[0]["host"] == str(IPv4Address("100.64.0.1"))
     assert calls[0]["port"] == 8125
     assert calls[0]["log_level"] == "warning"
+    # Our redacting handler replaces uvicorn's logging config and its query-string access log.
+    assert calls[0]["log_config"] is None
+    assert calls[0]["access_log"] is False
+    assert len(configured) == 1

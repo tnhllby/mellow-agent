@@ -63,3 +63,7 @@ Run locally (binds to `MELLOW_HOST`:`MELLOW_PORT`, default `127.0.0.1:8000`):
 python -m mellow
 curl http://127.0.0.1:8000/api/v1/health/live
 ```
+
+Logs are JSON lines on stderr. Every response carries an `X-Request-ID` header; the same ID
+appears in error bodies and in all log lines for that request. Query strings, request headers
+and configured secrets are never logged.

@@ -18,7 +18,7 @@ detailed when they start.
       placeholders, secrets as `SecretStr`, bind address default `127.0.0.1`, validation tests.
 - [x] **F3 — App factory and liveness.** `create_app()`, `/api/v1/health/live`, stable error
       shape without stack traces, tests.
-- [ ] **F4 — Logging.** Structured logs, request/correlation ID middleware (`X-Request-ID`),
+- [x] **F4 — Logging.** Structured logs, request/correlation ID middleware (`X-Request-ID`),
       secret redaction, tests.
 - [ ] **F5 — Database.** SQLAlchemy 2.x engine/session/base for SQLite, Alembic setup with an
       initial empty migration, tests on a temporary database.
