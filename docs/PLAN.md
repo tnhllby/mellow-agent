@@ -28,6 +28,16 @@ detailed when they start.
       ruff + pyright + pytest green,
       security review of the diff (secrets, subprocess, paths, scope), check ROADMAP criteria.
 
+### F7 open findings (awaiting decision)
+- M1: settings validation errors print input values (incl. mistyped secrets) to stderr
+  before the redacting logger exists.
+- M2: installed artifact lacks migrations; `.env` and default DB path depend on the working
+  directory (acceptance check 7 fails; deployment blocker).
+- L1: no Host header validation (DNS rebinding) — required before any sensitive endpoint.
+- L2: `.env` and `mellow.db` created world-readable (0644).
+- L3: runtime install builds the project with unpinned, unhashed setuptools (build isolation).
+- L4: `alembic.ini` `prepend_sys_path = .` puts the working directory on `sys.path`.
+
 ## Later phases (detailed when started)
 - Phase 2 — Core platform
 - Phase 3 — MELLOW Control (PWA)
